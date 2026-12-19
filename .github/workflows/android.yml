@@ -1,0 +1,51 @@
+name: Compiler l'application Android
+
+# Se lance à chaque modification du dépôt, ou à la demande (onglet Actions > Run workflow).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk-test:
+    name: Fichier d'installation de test (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Ranger les fichiers dans les bons dossiers
+        run: python3 organize.py
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Préparer le jeu et le projet Android
+        run: |
+          npm run build:ads
+          npx cap add android
+          python3 prepare-android.py
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compiler l'APK de test
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Publier l'APK pour téléchargement
+        uses: actions/upload-artifact@v4
+        with:
+          name: kente-flow-apk-test
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
