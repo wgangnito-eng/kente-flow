@@ -1,0 +1,9 @@
+{
+  "appId": "app.kenteflow.jeu",
+  "appName": "Kente Flow",
+  "webDir": "www",
+  "backgroundColor": "#140a20",
+  "android": {
+    "allowMixedContent": false
+  }
+}
